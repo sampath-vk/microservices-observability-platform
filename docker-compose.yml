@@ -1,0 +1,52 @@
+services:
+
+  gateway:
+    build:
+      context: ./services/gateway
+    ports:
+      - "8000:8000"
+    depends_on:
+      - order-service
+
+  order-service:
+    build:
+      context: ./services/order-service
+    ports:
+      - "8001:8001"
+    depends_on:
+      - payment-service
+
+  payment-service:
+    build:
+      context: ./services/payment-service
+    ports:
+      - "8002:8002"
+
+  loki:
+    image: grafana/loki:latest
+    container_name: loki
+
+    ports:
+      - "3100:3100"
+
+    command:
+      - -config.file=/etc/loki/config.yaml
+
+    volumes:
+      - ./infra/loki/loki-config.yaml:/etc/loki/config.yaml
+
+  grafana:
+    image: grafana/grafana:latest
+    container_name: grafana
+    ports:
+      - "3000:3000"
+
+  fluent-bit:
+    image: fluent/fluent-bit:latest
+    container_name: fluent-bit
+    volumes:
+      - /var/lib/docker/containers:/var/lib/docker/containers:ro
+      - ./infra/fluent-bit/fluent-bit.conf:/fluent-bit/etc/fluent-bit.conf
+      - ./infra/fluent-bit/parsers.conf:/fluent-bit/etc/parsers.conf
+    depends_on:
+      - loki
