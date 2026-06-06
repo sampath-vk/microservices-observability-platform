@@ -3,12 +3,24 @@ from pydantic import BaseModel
 import random
 import asyncio
 from middleware import logging_middleware
+from prometheus_fastapi_instrumentator import Instrumentator
+from common.tracing import setup_tracing
 
 from common.logger import configure_logging
 
 logger = configure_logging()
 
 app = FastAPI()
+
+setup_tracing("payment-service", app)
+
+instrumentator = Instrumentator(
+    should_group_status_codes=True,
+    should_ignore_untemplated=True,
+    should_respect_env_var=False,
+)
+
+instrumentator.instrument(app).expose(app,include_in_schema=True)
 
 app.middleware("http")(logging_middleware)
 
