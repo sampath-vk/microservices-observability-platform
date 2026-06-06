@@ -14,3 +14,6 @@ venv/
 # IDE files
 .vscode/
 .idea/
+
+/test.txt
+/grafana

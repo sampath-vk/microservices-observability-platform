@@ -1,6 +1,6 @@
 import logging
 import structlog
-
+from common.tracing import add_trace_context
 
 def configure_logging():
 
@@ -11,6 +11,7 @@ def configure_logging():
 
     structlog.configure(
         processors=[
+            add_trace_context,
             structlog.processors.TimeStamper(fmt="iso"),
             structlog.processors.JSONRenderer(),
         ],
