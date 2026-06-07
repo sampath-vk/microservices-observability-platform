@@ -5,6 +5,7 @@ import uuid
 from middleware import logging_middleware
 from prometheus_fastapi_instrumentator import Instrumentator
 from common.tracing import setup_tracing
+from common.kafka.client import TOPICS, create_producer, publish_event
 
 app = FastAPI()
 
@@ -23,6 +24,7 @@ app.middleware("http")(logging_middleware)
 from common.logger import configure_logging
 
 logger = configure_logging()
+kafka_producer = create_producer()
 
 
 class OrderRequest(BaseModel):
@@ -40,6 +42,26 @@ async def create_order(data: OrderRequest,request:Request):
         order_id=order_id,
         request_id=x_request_id,
         amount=data.amount
+    )
+
+    partition, offset = publish_event(
+        kafka_producer,
+        TOPICS["orders_created"],
+        {
+            "order_id": order_id,
+            "amount": data.amount,
+            "request_id": x_request_id,
+        },
+        "order-service",
+    )
+
+    logger.info(
+        "kafka_message_produced",
+        topic=TOPICS["orders_created"],
+        partition=partition,
+        offset=offset,
+        order_id=order_id,
+        request_id=x_request_id,
     )
 
     async with httpx.AsyncClient() as client:

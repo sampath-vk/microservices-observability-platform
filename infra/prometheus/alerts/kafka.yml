@@ -1,0 +1,32 @@
+groups:
+  - name: kafka_alerts
+    rules:
+      - alert: KafkaBrokerDown
+        expr: kafka_brokers < 1
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: Kafka broker is down
+          description: No Kafka brokers are reachable according to kafka-exporter.
+
+      - alert: KafkaConsumerLagHigh
+        expr: sum(kafka_consumergroup_lag) by (consumergroup, topic) > 100
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: Kafka consumer lag is high
+          description: Consumer group {{ $labels.consumergroup }} has lag > 100 on topic {{ $labels.topic }}.
+
+      - alert: KafkaConsumerGroupStale
+        expr: |
+          sum(increase(kafka_consumergroup_lag[10m])) by (consumergroup, topic) > 0
+          and
+          sum(increase(kafka_consumergroup_current_offset[10m])) by (consumergroup, topic) == 0
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: Kafka consumer group appears stale
+          description: Consumer group {{ $labels.consumergroup }} is not committing offsets on topic {{ $labels.topic }} while lag is increasing.

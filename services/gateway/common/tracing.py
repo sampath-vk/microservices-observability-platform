@@ -6,7 +6,7 @@ from opentelemetry.exporter.otlp.proto.grpc.trace_exporter import OTLPSpanExport
 
 from opentelemetry.instrumentation.fastapi import FastAPIInstrumentor
 from opentelemetry.instrumentation.httpx import HTTPXClientInstrumentor
-from opentelemetry import trace
+from opentelemetry.instrumentation.confluent_kafka import ConfluentKafkaInstrumentor
 
 
 def setup_tracing(service_name: str, app=None):
@@ -27,6 +27,8 @@ def setup_tracing(service_name: str, app=None):
     provider.add_span_processor(
         BatchSpanProcessor(otlp_exporter)
     )
+
+    ConfluentKafkaInstrumentor().instrument()
 
     if app:
         FastAPIInstrumentor.instrument_app(app)

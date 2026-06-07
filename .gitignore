@@ -17,3 +17,5 @@ venv/
 
 /test.txt
 /grafana
+infra/grafana/data/*
+!infra/grafana/data/.gitkeep
